@@ -4,7 +4,8 @@
 // EXACTA de --json, o pipe `ygg new | ygg validate`, a galería, e
 // JSON roto con campo sinalado.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type CliIO, run } from '../src/cli.js'
@@ -146,6 +147,41 @@ describe('gramática e códigos de saída', () => {
   it('help → exit 0', async () => {
     const io = makeIO()
     expect(await run(['help'], io)).toBe(0)
+  })
+})
+
+describe('★ axuda por comando (19.1)', () => {
+  const COMANDOS = ['validate', 'layout', 'render', 'schema', 'new']
+
+  for (const comando of COMANDOS) {
+    for (const bandeira of ['--help', '-h']) {
+      it(`${comando} ${bandeira} → uso, opcións e exemplo, exit 0`, async () => {
+        // Se a axuda chegase a despachar, `validate` e `layout` lerían o
+        // stdin: aquí iso rebenta en vez de quedar agardando.
+        const io: FakeIO = {
+          ...makeIO(),
+          readStdin: () => Promise.reject(new Error('a axuda non pode ler o stdin')),
+        }
+        const code = await run([comando, bandeira], io)
+        expect(code).toBe(0)
+        expect(io.err()).toBe('')
+        expect(io.out()).toContain(`ygg ${comando}`)
+        for (const parte of ['Uso:', 'Opcións:', 'Exemplo:']) expect(io.out()).toContain(parte)
+      })
+    }
+  }
+
+  it('render --help non escribe o ficheiro de --out', async () => {
+    const saida = join(tmpdir(), `ygg-axuda-${process.pid}.svg`)
+    const code = await run(['render', 'x.json', '--out', saida, '--help'], makeIO())
+    expect(code).toBe(0)
+    expect(existsSync(saida)).toBe(false)
+  })
+
+  it('un comando descoñecido con --help segue sendo uso incorrecto', async () => {
+    const io = makeIO()
+    expect(await run(['constructor', '--help'], io)).toBe(2)
+    expect(io.err()).toContain('constructor')
   })
 })
 

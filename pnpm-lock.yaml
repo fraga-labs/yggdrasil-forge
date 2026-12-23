@@ -442,10 +442,10 @@ importers:
         specifier: workspace:*
         version: link:../react
       react:
-        specifier: 'catalog:'
+        specifier: ^19.2.7
         version: 19.2.7
       react-dom:
-        specifier: 'catalog:'
+        specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
       zod:
         specifier: ^3.25.76

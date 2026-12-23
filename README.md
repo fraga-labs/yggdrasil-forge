@@ -177,7 +177,7 @@ pnpm add @yggdrasil-forge/core @yggdrasil-forge/common @yggdrasil-forge/storage
 For React:
 
 ```bash
-pnpm add @yggdrasil-forge/react react
+pnpm add @yggdrasil-forge/react react react-dom
 ```
 
 ### Minimal example
@@ -204,6 +204,7 @@ const treeDef = {
   edges: [
     { id: 'e1', source: 'a', target: 'b', type: 'dependency' as const },
   ],
+  layout: { type: 'tree' as const },
 }
 
 const engine = new TreeEngine(treeDef, { storage: new MemoryStorage() })

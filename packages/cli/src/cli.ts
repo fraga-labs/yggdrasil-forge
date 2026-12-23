@@ -38,8 +38,83 @@ Uso:
   ygg schema [--out ficheiro]          Emite o JSON Schema do documento.
   ygg new [--id x] [--label "..."]     Emite un documento baleiro válido polo stdout.
 
+  ygg <comando> --help                 Axuda dese comando.
+
 Códigos de saída: 0 ok · 1 validación fallida ou erro · 2 uso incorrecto
 `
+
+/** Axuda de cada comando: `ygg <comando> --help` (ou `-h`). */
+const AXUDA: Readonly<Record<string, string>> = {
+  validate: `ygg validate — valida un documento
+
+Uso:
+  ygg validate [ficheiro|-] [--json]
+
+Opcións:
+  ficheiro      Documento JSON. Sen el, ou con "-", le o stdin.
+  --json        Emite {ok, issues[]} como dato accionable.
+  -h, --help    Amosa esta axuda.
+
+Exemplo:
+  ygg validate arbore.json --json
+`,
+  layout: `ygg layout — coloca todos os nodos cun algoritmo
+
+Uso:
+  ygg layout [ficheiro|-] --algo <algoritmo> [--out ficheiro]
+
+Opcións:
+  ficheiro      Documento JSON. Sen el, ou con "-", le o stdin.
+  --algo <a>    Obrigatorio: radial | tree | layered | clustered-radial |
+                constellation (layered: para DAGs con multi-pai).
+  --out <f>     Escribe o resultado nese ficheiro (por defecto, stdout).
+  -h, --help    Amosa esta axuda.
+
+Exemplo:
+  ygg layout arbore.json --algo layered --out arbore.json
+`,
+  render: `ygg render — renderiza a árbore a un SVG autocontido
+
+Uso:
+  ygg render [ficheiro|-] --out <saida.svg> [--dark] [--locale gl] [--width N]
+
+Opcións:
+  ficheiro      Documento JSON. Sen el, ou con "-", le o stdin.
+  --out <f>     Obrigatorio: SVG de saída.
+  --dark        Usa a base escura do tema.
+  --locale <l>  Idioma das etiquetas da árbore (por defecto, gl).
+  --width <n>   Ancho do SVG en píxeles.
+  -h, --help    Amosa esta axuda.
+
+Exemplo:
+  ygg render arbore.json --out arbore.svg --dark --locale en
+`,
+  schema: `ygg schema — emite o JSON Schema do documento
+
+Uso:
+  ygg schema [--out ficheiro]
+
+Opcións:
+  --out <f>     Escribe o schema nese ficheiro (por defecto, stdout).
+  -h, --help    Amosa esta axuda.
+
+Exemplo:
+  ygg schema --out yggdrasil-document.schema.json
+`,
+  new: `ygg new — emite un documento baleiro válido polo stdout
+
+Uso:
+  ygg new [--id x] [--label "..."]
+
+Opcións:
+  --id <x>      Identificador da árbore.
+  --label <t>   Nome visible da árbore.
+  -h, --help    Amosa esta axuda.
+
+Exemplo:
+  ygg new --id fraccions --label "Fraccións" > arbore.json
+`,
+}
 
 /** Extrae o valor dunha opción `--nome valor`. Devolve [valor, resto]. */
 function takeOption(
@@ -216,6 +291,14 @@ function cmdNew(args: readonly string[], io: CliIO): number {
 /** Punto de entrada testable do CLI. Devolve o código de saída. */
 export async function run(argv: readonly string[], io: CliIO): Promise<number> {
   const [command, ...rest] = argv
+  // Antes de despachar: pedir axuda non pode ler o stdin nin tocar ficheiros.
+  if (command !== undefined && (rest.includes('--help') || rest.includes('-h'))) {
+    const axuda = Object.hasOwn(AXUDA, command) ? AXUDA[command] : undefined
+    if (axuda !== undefined) {
+      io.stdout(axuda)
+      return 0
+    }
+  }
   switch (command) {
     case 'validate':
       return cmdValidate(rest, io)

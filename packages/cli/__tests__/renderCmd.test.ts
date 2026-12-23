@@ -46,7 +46,7 @@ describe('ygg render — opcións', () => {
     expect(dark.output).toContain('#16171b') // fondo sólido escuro por defecto
   })
 
-  it('--locale cambia as labels (pre-resolución no dato)', () => {
+  it('--locale cambia as labels', () => {
     const text = galleryText('minimal.json') // labels {gl, en}
     const gl = renderDocumentText(text, { locale: 'gl' })
     const en = renderDocumentText(text, { locale: 'en' })

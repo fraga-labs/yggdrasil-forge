@@ -52,6 +52,11 @@ export interface SkillTreeHandle {
 
 export interface SkillTreeProps {
   readonly engine: TreeEngine
+  /**
+   * Idioma das etiquetas dos nodos (e das mensaxes de erro do layout).
+   * Se á etiqueta lle falta ese idioma cae a `en`, e logo ao primeiro
+   * dispoñible. Sen `locale`: `gl` → `es` → `en`.
+   */
   readonly locale?: string
   readonly onNodeClick?: (nodeId: string) => void
   readonly onEdgeClick?: (edgeId: string) => void
@@ -393,6 +398,7 @@ export const SkillTree = forwardRef<SkillTreeHandle, SkillTreeProps>(function Sk
             {...(isSelected && { selected: true })}
             {...(onNodeHover !== undefined && { onHover: onNodeHover })}
             {...(showTierBadge !== undefined && { showTierBadge })}
+            {...(locale !== undefined && { locale })}
           />
         )
       }),
@@ -405,6 +411,7 @@ export const SkillTree = forwardRef<SkillTreeHandle, SkillTreeProps>(function Sk
       selectedNodeId,
       onNodeHover,
       showTierBadge,
+      locale,
     ],
   )
 

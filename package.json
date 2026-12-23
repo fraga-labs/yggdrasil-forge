@@ -31,6 +31,7 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "fresh": "pnpm clean && pnpm install",
     "validate": "pnpm lint && pnpm typecheck && pnpm test",
+    "smoke:consumer": "pnpm build:packages && node scripts/smoke-consumer.mjs",
     "check-env": "node scripts/check-env.mjs",
     "prepare": "husky",
     "changeset": "changeset",

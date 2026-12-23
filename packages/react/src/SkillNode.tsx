@@ -85,6 +85,13 @@ export interface SkillNodeProps {
    * (segue visible aínda que o icon id caia ao fallback de texto).
    */
   readonly showTierBadge?: boolean
+
+  /**
+   * Idioma no que se pinta a etiqueta (texto visible e `aria-label`).
+   * Con el: ese idioma → `en` → o primeiro dispoñible → `node.id`.
+   * Sen el consérvase a orde histórica (`gl` → `es` → `en` → …).
+   */
+  readonly locale?: string
 }
 
 const DEFAULT_LONG_PRESS_MS = 700
@@ -99,6 +106,7 @@ function SkillNodeImpl({
   selected,
   onHover,
   showTierBadge,
+  locale,
 }: SkillNodeProps): JSX.Element {
   const state = instance?.state ?? 'locked'
   const tier = instance?.currentTier ?? 0
@@ -232,9 +240,9 @@ function SkillNodeImpl({
   // F11.x: truncado opt-in da etiqueta. Activo só se theme.sizes.maxLabelChars
   // é un número > 0 e a etiqueta o excede. Cando trunca, mostramos `N…` no
   // <text> visible e engadimos un <title> co texto completo (tooltip nativo
-  // ao hover). O `aria-label` resólvese desde `formatAriaLabel(node, state)`
-  // → `resolveLabel(node)` (texto completo), e iso non se toca.
-  const fullLabel = resolveLabel(node)
+  // ao hover). O `aria-label` resólvese desde `formatAriaLabel(node, state,
+  // locale)` → `resolveLabel(node, locale)` (texto completo), e iso non se toca.
+  const fullLabel = resolveLabel(node, locale)
   const maxLabelChars = theme?.sizes.maxLabelChars
   const labelTruncated =
     typeof maxLabelChars === 'number' && maxLabelChars > 0 && fullLabel.length > maxLabelChars
@@ -378,7 +386,7 @@ function SkillNodeImpl({
         onKeyDown: handleKeyDown,
         tabIndex: 0,
         role: 'button',
-        'aria-label': formatAriaLabel(node, state),
+        'aria-label': formatAriaLabel(node, state, locale),
       })}
       {...(handlePointerDown !== undefined && {
         onPointerDown: handlePointerDown,
@@ -492,13 +500,17 @@ export const SkillNode = memo(SkillNodeImpl)
 SkillNode.displayName = 'SkillNode'
 
 /**
- * Resolve o label do nodo. Se é LocalizedString (Record), devolve un
- * fallback razoable (en 7.4 ThemeProvider proverá locale; en 7.2
- * cero contexto).
+ * Resolve o label do nodo. Se é LocalizedString (Record) e hai `locale`,
+ * segue a mesma cadea que `resolveLocalized` de @common (idioma pedido →
+ * `en` → primeiro dispoñible), rematando en `node.id`. Sen `locale`, a
+ * orde histórica: quen non pase a prop non nota nada.
  */
-function resolveLabel(node: NodeDef): string {
+function resolveLabel(node: NodeDef, locale: string | undefined): string {
   const lbl = node.label
   if (typeof lbl === 'string') return lbl
+  if (locale !== undefined) {
+    return lbl[locale] ?? lbl.en ?? Object.values(lbl)[0] ?? node.id
+  }
   // LocalizedString Record: pick gl > es > en > first value > id como fallback básico (7.2).
   return lbl.gl ?? lbl.es ?? lbl.en ?? Object.values(lbl)[0] ?? node.id
 }
@@ -507,8 +519,8 @@ function resolveLabel(node: NodeDef): string {
  * Constrúe o aria-label do nodo incluíndo o label resoluble + estado
  * actual. Patrón: "{label}, {stateLabel}".
  */
-function formatAriaLabel(node: NodeDef, state: NodeState): string {
-  return `${resolveLabel(node)}, ${ARIA_STATE_LABELS[state]}`
+function formatAriaLabel(node: NodeDef, state: NodeState, locale: string | undefined): string {
+  return `${resolveLabel(node, locale)}, ${ARIA_STATE_LABELS[state]}`
 }
 
 const ARIA_STATE_LABELS: Readonly<Record<NodeState, string>> = {

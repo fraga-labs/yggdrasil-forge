@@ -34,6 +34,11 @@ export interface SkillTreeStaticProps {
    * (Identity + Radial + Tree).
    */
   readonly layoutRegistry?: LayoutEngineRegistry
+
+  // DECISIÓN EXECUTOR: a versión estática pinta os mesmos nodos e tiña o
+  // mesmo fallo, sen prop ningunha coa que corrixilo.
+  /** Idioma das etiquetas dos nodos; a mesma semántica que en `SkillTree`. */
+  readonly locale?: string
 }
 
 /**
@@ -47,9 +52,10 @@ export function SkillTreeStatic({
   state,
   padding = 16,
   layoutRegistry,
+  locale,
 }: SkillTreeStaticProps): JSX.Element {
   const registry = layoutRegistry ?? createDefaultLayoutRegistry()
-  const layoutResult = computeLayout(treeDef, registry)
+  const layoutResult = computeLayout(treeDef, registry, locale)
 
   if (!layoutResult.ok) {
     return (
@@ -103,6 +109,7 @@ export function SkillTreeStatic({
               node={node}
               instance={effectiveState.nodes[node.id]}
               position={position}
+              {...(locale !== undefined && { locale })}
             />
           )
         })}

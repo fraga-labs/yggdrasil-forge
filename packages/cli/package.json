@@ -40,8 +40,8 @@
     "@yggdrasil-forge/core": "workspace:*",
     "@yggdrasil-forge/editor-core": "workspace:*",
     "@yggdrasil-forge/react": "workspace:*",
-    "react": "catalog:",
-    "react-dom": "catalog:",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "zod": "^3.25.76",
     "zod-to-json-schema": "^3.24.6",
     "@yggdrasil-forge/common": "workspace:*"

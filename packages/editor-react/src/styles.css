@@ -756,6 +756,14 @@
 }
 .editor-resources-editor__row-numbers .editor-inspector__field {
   flex: 1;
+  min-width: 0;
+}
+/* Un <input> ten ancho intrínseco: sen isto a fila non pode encoller e
+   «Máximo» saíase do Inspector a 1440 px. */
+.editor-resources-editor__row-numbers .editor-inspector-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }
 .editor-resources-editor__row-remove {
   background: transparent;

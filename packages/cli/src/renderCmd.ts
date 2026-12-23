@@ -10,14 +10,10 @@
 // encadrada) → standaloneSvg (a MESMA utilidade que o export do
 // editor).
 //
-// `--locale`: as labels de @react resólvense con prioridade fixa
-// gl>es>en (sen contexto de locale ata o previsto "7.4"). Sen tocar
-// @react (superficie pública — cláusula de investigación honesta), o
-// CLI pre-resolve as LocalizedString DO DATO á locale pedida antes de
-// renderizar. Mesmo resultado, cero parche.
+// `--locale`: pásase tal cal á prop `locale` do SkillTree.
 
-import { type Locale, resolveLocalized } from '@yggdrasil-forge/common'
-import { type TreeDef, TreeEngine } from '@yggdrasil-forge/core'
+import type { Locale } from '@yggdrasil-forge/common'
+import { TreeEngine } from '@yggdrasil-forge/core'
 import {
   deserializeDocument,
   standaloneSvg,
@@ -54,17 +50,6 @@ export interface RenderTextResult {
   readonly error?: string
 }
 
-/** Pre-resolve as labels dos nodos á locale (ver cabeceira). */
-function localizeTree(tree: TreeDef, locale: Locale): TreeDef {
-  return {
-    ...tree,
-    nodes: tree.nodes.map((node) => ({
-      ...node,
-      label: resolveLocalized(node.label, locale),
-    })),
-  }
-}
-
 /** Renderiza o documento (texto JSON) a un SVG autocontido. */
 export function renderDocumentText(
   text: string,
@@ -86,7 +71,7 @@ export function renderDocumentText(
     },
   }
 
-  const engine = new TreeEngine(localizeTree(doc.tree, locale), { locale })
+  const engine = new TreeEngine(doc.tree, { locale })
   const regions: readonly RegionSpec[] = doc.meta.theme?.regions ?? []
   const backgroundImage = doc.meta.background?.src
 
@@ -98,6 +83,7 @@ export function renderDocumentText(
         { theme },
         createElement(SkillTree, {
           engine,
+          locale,
           ...(doc.meta.coordinateBounds !== undefined && {
             coordinateBounds: doc.meta.coordinateBounds,
           }),
